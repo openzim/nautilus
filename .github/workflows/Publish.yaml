@@ -45,16 +45,15 @@ jobs:
         #  password: ${{ secrets.PYPI_TEST_API_TOKEN }}
         #  repository_url: https://test.pypi.org/legacy/
 
-      - name: Build and push Docker image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: openzim/nautilus
-          tag-pattern: /^v([0-9.]+)$/
-          latest-on-tag: true
-          restrict-to: openzim/nautilus
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
+  docker-publish:
+    name: Build and push Docker image
+    if: github.repository == 'openzim/nautilus'
+    needs: publish
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/nautilus
+      tag-pattern: /^v([0-9.]+)$/
+      latest-on-tag: true
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
